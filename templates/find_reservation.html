@@ -1,28 +1,43 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Etsi ilmoitus</title>
-</head>
+{% block title %}Etsi varausta – Kissakahvila{% endblock %}
 
-<body>
-    <h1>Etsi ilmoitus</h1>
-    <form action="/find_reservation" method="get">
-    <p>Hakusana: <input type="text" name="query", value="{{ query }}">
-    </p>
-    <input type="submit" value="Etsi"/>
-    </form>
-    <p>
-        <a href="/">Takaisin</a>
-    </p>
-    {% if query %}
-    <h2>Tulokset</h2>
-    <ul>
-        {% for reservation in results %}
-        <li><a href="/reservation/{{ reservation.id }}">{{ reservation.name }}</a></li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-</body>
+{% block content %}
+<h1>Etsi varausta</h1>
 
-</html>
+<form class="search-form" method="get" action="{{ url_for('find_reservation') }}">
+  <label for="query">Hakusana (nimi, kissa tai luokka):</label>
+  <input type="text" id="query" name="query" value="{{ query }}">
+  <button type="submit">Etsi</button>
+</form>
+
+{% if query %}
+<h2>Tulokset</h2>
+{% else %}
+<h2>Kaikki varaukset</h2>
+{% endif %}
+
+{% if results %}
+<ul class="reservation-list">
+  {% for reservation in results %}
+  <li><a href="{{ url_for('show_reservation', reservation_id=reservation.id) }}">{{ reservation.name }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Ei tuloksia.</p>
+{% endif %}
+
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Sivutus">
+  {% if page > 1 %}
+  <a href="{{ url_for('find_reservation', query=query or None, page=page - 1) }}">← Edellinen</a>
+  {% endif %}
+  <span>Sivu {{ page }} / {{ pages }}</span>
+  {% if page < pages %}
+  <a href="{{ url_for('find_reservation', query=query or None, page=page + 1) }}">Seuraava →</a>
+  {% endif %}
+</nav>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">Takaisin etusivulle</a></p>
+{% endblock %}

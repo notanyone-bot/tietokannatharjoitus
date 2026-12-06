@@ -1,42 +1,56 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Uusi varaus</title>
-</head>
+{% block title %}Uusi varaus – Kissakahvila{% endblock %}
 
-<body>
-  <h1>Uusi varaus</h1>
-  <form action="/create_reservation" method="post">
-    <p>
-      Nimi: <br />
-      <input type="text" name="name" maxlength="30" required/>
-    </p>
-    <p>
-      Henkilöiden määrä: <br />
-      <input type="text" name="amount" maxlength="10" required pattern="[0-9][0-9]{0,3}"/>
-    </p>
-    <p>
-      Aika: <br />
-      <input type="text" name="time" maxlength="10" required/>
-    </p>
-    <p>
-      Toivottu kissa: <br />
-      <input type="text" name="cat" maxlength="20"/>
-    </p>
-    {% for class in classes %}
-    <p>
-    {{ class }}: <br />
-    <select name="classes">
-      <option value="">(valitse)</option>
-      {% for option in classes[class] %}
-      <option value="{{ class }}: {{ option }}">{{ option }}</option>
-      {% endfor %}
-    </select>
-    </p>
+{% block content %}
+<h1>Uusi varaus</h1>
+
+<form method="post" action="{{ url_for('create_reservation') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="name">Nimi</label>
+  <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="30" required autofocus>
+  <p class="hint">Anna varaukselle kuvaava nimi, esim. Syntymäpäivä.</p>
+
+  <label for="amount">Henkilöiden määrä</label>
+  <input type="number" id="amount" name="amount" value="{{ form.amount }}" min="1" max="9999" required>
+  <p class="hint">Anna kokonaisluku väliltä 1–9999.</p>
+
+  <label for="time">Aika</label>
+  <input type="time" id="time" name="time" value="{{ form.time }}" required>
+  <p class="hint">Anna aika 24 tunnin muodossa HH:MM, esim. 14:30.</p>
+
+  <label for="cat">Toivottu kissa</label>
+  <input type="text" id="cat" name="cat" value="{{ form.cat }}" maxlength="20" list="cat-names">
+  <datalist id="cat-names">
+    <option value="Misu"></option>
+    <option value="Nalle"></option>
+    <option value="Sulo"></option>
+    <option value="Tassu"></option>
+    <option value="Viiru"></option>
+    <option value="Pilvi"></option>
+  </datalist>
+  <p class="hint">Valitse listalta tai jätä tyhjäksi, jos kissatoivetta ei ole.</p>
+
+  {% for class_name in classes %}
+  <label for="class-{{ loop.index }}">{{ class_name }}</label>
+  <select id="class-{{ loop.index }}" name="classes">
+    <option value="">(valitse)</option>
+    {% for class_value in classes[class_name] %}
+    <option value="{{ class_name }}:{{ class_value }}"
+      {% if form.classes.get(class_name) == class_value %}selected{% endif %}>
+      {{ class_value }}
+    </option>
     {% endfor %}
-    <input type="submit" value="Vahvista varaus" />
-  </form>
-</body>
+  </select>
+  {% endfor %}
 
-</html>
+  {% if not classes %}
+  <p class="hint">Luokkia ei ole alustettu. Aja init.sql-tiedosto tietokantaan.</p>
+  {% endif %}
+
+  <button type="submit">Vahvista varaus</button>
+</form>
+
+<p><a href="{{ url_for('index') }}">Takaisin etusivulle</a></p>
+{% endblock %}

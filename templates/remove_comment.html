@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}Kommentin poisto – Kissakahvila{% endblock %}
+
+{% block content %}
+<h1>Kommentin poisto</h1>
+
+<p>Haluatko varmasti poistaa tämän kommentin?</p>
+<blockquote>{{ comment.comment }}</blockquote>
+
+<form method="post" action="{{ url_for('remove_comment', comment_id=comment.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" name="remove" value="1" class="danger">Poista kommentti</button>
+  <a class="button" href="{{ url_for('show_reservation', reservation_id=comment.reservation_id) }}">Palaa takaisin</a>
+</form>
+{% endblock %}

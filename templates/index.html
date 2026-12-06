@@ -1,38 +1,45 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Kissakahvila</title>
-</head>
+{% block title %}Etusivu – Kissakahvila{% endblock %}
 
-<body>
-    <h1>Kissakahvila</h1>
-  {% if session.username %}
-  <p>
-    Olet kirjautunut nimellä {{ session.username }}, id-numerosi on {{ session.user_id }}
-  </p>
-  <p>
-    <a href="/logout">Kirjaudu ulos</a>
-  </p>
-  <p>
-    <a href="/new_reservation">Uusi varaus</a>
-  </p>
-  {% else %}
-  <p>
-    <a href="/login">Kirjaudu sisään</a>
-    <a href="/register">Luo tunnus</a>
-  </p>
-  {% endif %}
+{% block content %}
+<h1>Varaukset</h1>
 
-  <p>
-    <a href="/find_reservation">Etsi varaus</a>
-  </p>
-  <h2>Varaukset</h2>
-  <ul>
+<form class="filter-form" method="get" action="{{ url_for('index') }}">
+  <label for="class">Suodata luokan mukaan:</label>
+  <select id="class" name="class">
+    <option value="">Kaikki varaukset</option>
+    {% for class_name, class_values in all_classes.items() %}
+      {% for class_value in class_values %}
+      <option value="{{ class_name }}:{{ class_value }}"
+        {% if class_filter == class_name ~ ':' ~ class_value %}selected{% endif %}>
+        {{ class_name }}: {{ class_value }}
+      </option>
+      {% endfor %}
+    {% endfor %}
+  </select>
+  <button type="submit">Suodata</button>
+</form>
+
+{% if reservations %}
+<ul class="reservation-list">
   {% for reservation in reservations %}
-  <li><a href="/reservation/{{ reservation.id }}">{{ reservation.name }}</a></li>
+  <li><a href="{{ url_for('show_reservation', reservation_id=reservation.id) }}">{{ reservation.name }}</a></li>
   {% endfor %}
-  </ul>
-</body>
+</ul>
+{% else %}
+<p>Ei varauksia.</p>
+{% endif %}
 
-</html>
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Sivutus">
+  {% if page > 1 %}
+  <a href="{{ url_for('index', page=page - 1, class=class_filter or None) }}">← Edellinen</a>
+  {% endif %}
+  <span>Sivu {{ page }} / {{ pages }}</span>
+  {% if page < pages %}
+  <a href="{{ url_for('index', page=page + 1, class=class_filter or None) }}">Seuraava →</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

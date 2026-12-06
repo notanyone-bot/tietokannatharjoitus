@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kissakahvila{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">Kissakahvila</a>
+      <nav class="site-nav">
+        {% if session.username %}
+        <a href="{{ url_for('index') }}">Etusivu</a>
+        <a href="{{ url_for('find_reservation') }}">Etsi varaus</a>
+        <a href="{{ url_for('new_reservation') }}">Uusi varaus</a>
+        <a href="{{ url_for('show_user', user_id=session.user_id) }}">Oma sivu</a>
+        <span class="nav-user">Kirjautunut: {{ session.username }}</span>
+        <a href="{{ url_for('logout') }}">Kirjaudu ulos</a>
+        {% else %}
+        <a href="{{ url_for('login') }}">Kirjaudu sisään</a>
+        <a href="{{ url_for('register') }}">Luo tunnus</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if errors %}
+    <div class="flash flash-error">
+      <strong>Korjaa seuraavat asiat:</strong>
+      <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,26 +1,26 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Rekisteröinti</title>
-</head>
+{% block title %}Rekisteröinti – Kissakahvila{% endblock %}
 
-<body>
-  <form action="/create" method="post">
-    <p>
-      Tunnus: <br />
-      <input type="text" name="username" />
-    </p>
-    <p>
-      Salasana: <br />
-      <input type="password" name="password1" />
-    </p>
-    <p>
-      Salasana uudestaan: <br />
-      <input type="password" name="password2" />
-    </p>
-    <input type="submit" value="Luo tunnus" />
-  </form>
-</body>
+{% block content %}
+<h1>Luo tunnus</h1>
 
-</html>
+<form method="post" action="{{ url_for('create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="username">Tunnus</label>
+  <input type="text" id="username" name="username" value="{{ username|default('') }}" minlength="3" maxlength="30" required autofocus>
+  <p class="hint">3–30 merkkiä: kirjaimia, numeroita tai alaviivoja.</p>
+
+  <label for="password1">Salasana</label>
+  <input type="password" id="password1" name="password1" minlength="8" maxlength="100" required>
+  <p class="hint">Vähintään 8 merkkiä.</p>
+
+  <label for="password2">Salasana uudestaan</label>
+  <input type="password" id="password2" name="password2" minlength="8" maxlength="100" required>
+
+  <button type="submit">Luo tunnus</button>
+</form>
+
+<p>Onko sinulla jo tunnus? <a href="{{ url_for('login') }}">Kirjaudu sisään</a>.</p>
+{% endblock %}

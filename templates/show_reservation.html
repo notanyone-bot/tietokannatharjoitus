@@ -1,56 +1,71 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>{{ reservation.name }}</title>
-</head>
+{% block title %}{{ reservation.name }} – Kissakahvila{% endblock %}
 
-<body>
-    <h1>{{ reservation.name }}</h1>
-    {% if session.user_id ==  reservation.user_id%}
-    <p>
-      <a href="/edit_reservation/{{ reservation.id }}">Muokkaa varausta</a>
-      <a href="/remove_reservation/{{ reservation.id }}">Poista varaus</a>
-    </p>
-    {% endif %}
-    <p>
-      Tulevien henkilöiden määrä: {{reservation.amount}}
-    </p>
-    <p>
-      Toivottu tuloaika: {{reservation.time}}
-    </p>
-    <p>
-      Toivottu kissa: {{reservation.cat}}
-    </p>
-    <p>
-      Varaaja: <a href="/user/{{ reservation.user_id}}">{{reservation.username}}</a>
-    </p>
-    {% if classes %}
-    <p>
-      Luokat:
-      <ul>
-        {% for class in classes %}
-        <li>{{ class.name }}: {{ class.value }}</li>
-        {% endfor %}
-      </ul>
-    </p>
-    {% endif %}
-    <h2>Kommentit</h2>
-    <ul>
-      {% for comment in comments %}
-      <li>{{ comment.comment }}, <a href="/user/{{ comment.user_id }}">{{comment.username}}</a></li>
-      {% endfor %}
-    </ul>
-    <h2>Uusi kommentti</h2>
-    <form action="/create_comment" method="post">
-      Kommentti: <br />
-      <textarea name="comment" rows="4" cols="50" maxlength="100" required></textarea> <br /> <br />
-      <input type="hidden" name="reservation_id" value="{{ reservation.id }}">
-      <input type="submit" value="Lisää kommentti" />
-    </form>
-    <p>
-      <a href="/">Takaisin</a>
-    </p>
-</body>
+{% block content %}
+<h1>{{ reservation.name }}</h1>
 
-</html>
+{% if session.user_id == reservation.user_id %}
+<p class="actions">
+  <a class="button" href="{{ url_for('edit_reservation', reservation_id=reservation.id) }}">Muokkaa varausta</a>
+  <a class="button danger" href="{{ url_for('remove_reservation', reservation_id=reservation.id) }}">Poista varaus</a>
+</p>
+{% endif %}
+
+<dl class="details">
+  <dt>Tulevien henkilöiden määrä</dt>
+  <dd>{{ reservation.amount }}</dd>
+
+  <dt>Toivottu tuloaika</dt>
+  <dd>{{ reservation.time }}</dd>
+
+  <dt>Toivottu kissa</dt>
+  <dd>{{ reservation.cat or 'Ei toivetta' }}</dd>
+
+  <dt>Varaaja</dt>
+  <dd><a href="{{ url_for('show_user', user_id=reservation.user_id) }}">{{ reservation.username }}</a></dd>
+</dl>
+
+{% if classes %}
+<h2>Luokat</h2>
+<ul>
+  {% for class in classes %}
+  <li>{{ class.name }}: {{ class.value }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Kommentit</h2>
+{% if comments %}
+<ul class="comments">
+  {% for comment in comments %}
+  <li>
+    <p class="comment-text">{{ comment.comment }}</p>
+    <p class="meta">
+      <a href="{{ url_for('show_user', user_id=comment.user_id) }}">{{ comment.username }}</a>
+      {% if comment.user_id == session.user_id %}
+      · <a href="{{ url_for('edit_comment', comment_id=comment.id) }}">Muokkaa</a>
+      · <a href="{{ url_for('remove_comment', comment_id=comment.id) }}">Poista</a>
+      {% endif %}
+    </p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Ei kommentteja.</p>
+{% endif %}
+
+<h2>Uusi kommentti</h2>
+<form method="post" action="{{ url_for('create_comment') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="reservation_id" value="{{ reservation.id }}">
+
+  <label for="comment">Kommentti</label>
+  <textarea id="comment" name="comment" rows="4" maxlength="100" required>{{ comment_text|default('') }}</textarea>
+  <p class="hint">Enintään 100 merkkiä.</p>
+
+  <button type="submit">Lisää kommentti</button>
+</form>
+
+<p><a href="{{ url_for('index') }}">Takaisin etusivulle</a></p>
+{% endblock %}

@@ -1,31 +1,21 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Kirjautuminen</title>
-</head>
+{% block title %}Kirjautuminen – Kissakahvila{% endblock %}
 
-<body>
-  {% if session.username %}
-  <p>
-    Olet kirjautunut nimellä {{ session.username }}, id-numerosi on {{ session.user_id }}
-  </p>
-  <p>
-    <a href="/logout">Kirjaudu ulos</a>
-  </p>
-  {% else %}
-  <form action="/login" method="post">
-    <p>
-      Tunnus: <br />
-      <input type="text" name="username" />
-    </p>
-    <p>
-      Salasana: <br />
-      <input type="password" name="password" />
-    </p>
-    <input type="submit" value="Kirjaudu" />
-  </form>
-  {% endif %}
-</body>
+{% block content %}
+<h1>Kirjaudu sisään</h1>
 
-</html>
+<form method="post" action="{{ url_for('login') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="username">Tunnus</label>
+  <input type="text" id="username" name="username" value="{{ username|default('') }}" required autofocus>
+
+  <label for="password">Salasana</label>
+  <input type="password" id="password" name="password" required>
+
+  <button type="submit">Kirjaudu</button>
+</form>
+
+<p>Eikö sinulla ole tunnusta? <a href="{{ url_for('register') }}">Luo tunnus</a>.</p>
+{% endblock %}

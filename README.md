@@ -1,54 +1,135 @@
 # Kissakahvilasivusto
 
-Tämä projekti on kissakahvilasivusto, jonka tarkoituksena on hallita varauksia, käyttäjiä ja kommentteja. Sivuston avulla käyttäjät voivat tehdä varauksia, tarkastella niitä, muokata ja poistaa varauksia, lisätä kommentteja ja rekisteröityä sekä kirjautua sisään.
+Tämä projekti on kissakahvilasivusto, jonka tarkoituksena on hallita varauksia, käyttäjiä ja
+kommentteja. Sivuston avulla käyttäjät voivat tehdä varauksia, tarkastella niitä, muokata ja
+poistaa varauksia, lisätä kommentteja sekä rekisteröityä ja kirjautua sisään.
 
 ## Käytetyt teknologiat
 
-- **Flask**: Web-kehys, joka on käytetty palvelimen ja sivuston logiikan luomiseen.
-- **SQLite**: Tietokanta, jossa tallennetaan käyttäjien tiedot, varaukset, kommentit ja luokat.
-- **HTML**: Sivuston rakenteen ja ulkoasun määrittelyyn.
-- **Werkzeug**: Käytetty käyttäjän salasanojen turvalliseen käsittelyyn ja vertailuun.
+- **Python 3.12+**
+- **Flask**: web-kehys palvelimen ja sivuston logiikan luomiseen.
+- **SQLite**: tietokanta käyttäjille, varauksille, kommenteille ja luokille.
+- **HTML + CSS**: sivuston rakenne ja yhtenäinen ulkoasu.
+- **Werkzeug**: salasanojen turvallinen hashaus ja tarkistus.
 - **Jinja2**: HTML-sivujen dynaaminen luominen Flaskin kanssa.
 
-## Sivuston toiminnot
+## Ominaisuudet
 
-Sivusto tarjoaa seuraavat ominaisuudet:
-
-- **Rekisteröityminen ja kirjautuminen**: Käyttäjät voivat luoda tilin ja kirjautua sisään käyttäen salasanaa. Salasanat tallennetaan suojattuna.
-- **Varauksien hallinta**:
-  - Käyttäjät voivat luoda, muokata ja poistaa varauksia.
-  - Varausten luokittelu: Varauksille voidaan määrittää luokat, kuten "Eko", "Tavallinen" ja "Vippi".
-  - Varausten ja niiden luokkien tallentaminen tietokantaan.
-- **Kommentointi**: Käyttäjät voivat lisätä kommentteja varauksiinsa.
-- **Varauksien haku**: Käyttäjät voivat etsiä varauksia nimen tai kategorian perusteella.
-- **Turvallisuus**: Sisäänkirjautuminen vaatii käyttäjänimellä ja salasanalla autentikoinnin. Salausten käsittely tapahtuu turvallisesti käyttäen `werkzeug`-kirjastoa.
+- Rekisteröityminen ja kirjautuminen.
+- Salaisten tietojen katselu vain kirjautuneille käyttäjille.
+- Varausten luonti, katselu, muokkaus ja poisto.
+- Varausten luokittelu (esim. Huone: Eko, Tavallinen, Vippi).
+- Varausten suodattaminen luokan perusteella.
+- Varausten haku nimen, kissan tai luokan perusteella.
+- Varauslistan sivutus.
+- Kommenttien lisääminen, muokkaaminen ja poistaminen.
+- Käyttäjäsivu, jolla näkyvät käyttäjän varaukset.
+- Yhtenäinen layout-sivupohja ja tyylit.
+- Selkeät suomenkieliset virheilmoitukset ja onnistumisilmoitukset.
 
 ## Turvallisuus
 
-Sivusto käyttää useita turvatoimia käyttäjien tietojen suojaamiseksi:
+- Salasanat tallennetaan Werkzeugin `scrypt`-hashina.
+- Kaikki SQL-kyselyt ovat parametrisoituja, joten SQL-injektio on estetty.
+- Jinja2-escapetus estää XSS-hyökkäykset.
+- Kaikissa lomakkeissa on CSRF-tunniste, joka tarkistetaan jokaisessa POST-pyynnössä.
+- Dataa näyttävät sivut vaativat kirjautumisen.
+- Käyttäjä voi muokata ja poistaa vain omia varauksiaan ja kommenttejaan.
+- Syötteet validoidaan palvelimella ja kaikki virheet näytetään kerralla.
 
-- **Salasanan suolaus ja hash**: Käyttäjien salasanat tallennetaan suolatulla ja hashatulla muodolla `werkzeug`-kirjaston avulla. Tämä estää salasanojen suoran paljastamisen tietokannassa.
-- **Autentikointi ja istunnot**: Sivusto käyttää Flaskin `session`-mekanismia varmistaakseen, että vain kirjautuneet käyttäjät voivat tehdä varauksia, muokata niitä tai lisätä kommentteja.
-- **Syötteiden validointi**: Käyttäjän syötteet tarkistetaan, kuten varauksen nimi, määrä ja aika, jotta vältetään virheelliset ja haitalliset syötteet.
-- **SQL-injektioiden estäminen**: SQL-kyselyt suoritetaan käyttäen parametrisoituja kyselyjä, mikä estää SQL-injektiohyökkäykset.
+## Asennus
 
-## Asennusohjeet
-1. **Kloonaa projekti**:
-git clone <projekti-URL>
+1. Kloonaa projekti:
 
+   ```bash
+   git clone <projekti-URL>
+   cd tietokannatharjoitus
+   ```
 
-2. **Alusta tietokanta**:
-Käytä `schema.sql`-tiedostoa tietokannan rakenteen alustamiseen:
-sqlite3 database.db < schema.sql
+2. Luo virtuaaliympäristö ja asenna riippuvuudet:
 
+   ```bash
+   python -m venv venv
+   ```
 
-Lisäksi voit alustaa testitiedot käyttämällä `init.sql`-tiedostoa:
-sqlite3 database.db < init.sql
+   Windows:
 
-4. **Käynnistä palvelin**:
-python app.py
+   ```powershell
+   venv\Scripts\activate
+   ```
 
-## Kehittäminen ja laajennukset
+   Linux/macOS:
 
-- Lisäominaisuuksien ja virheiden korjausten kehittäminen on tervetullutta.
-- Ehdotuksia parannuksista voidaan tehdä avaamalla issue tai tekemällä pull request.
+   ```bash
+   source venv/bin/activate
+   ```
+
+   Asenna riippuvuudet:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Alusta tietokanta. Tietokantatiedostoa `database.db` ei ole valmiina repossa, vaan se
+   luodaan `schema.sql`- ja `init.sql`-tiedostoista.
+
+   Tavallisin tapa on käyttää `sqlite3`-komentorivityökalua ja `.read`-komentoa. Tämä
+   toimii sekä PowerShellissä että cmd:ssä:
+
+   ```bash
+   sqlite3 database.db ".read schema.sql"
+   sqlite3 database.db ".read init.sql"
+   ```
+
+   Bashissa ja cmd:ssä toimii myös perinteinen uudelleenohjaus:
+
+   ```bash
+   sqlite3 database.db < schema.sql
+   sqlite3 database.db < init.sql
+   ```
+
+   Jos `sqlite3`-työkalua ei ole asennettuna, tietokannan voi luoda Pythonilla:
+
+   ```powershell
+   python -c "import sqlite3; con = sqlite3.connect('database.db'); con.executescript(open('schema.sql', encoding='utf-8').read()); con.executescript(open('init.sql', encoding='utf-8').read()); con.close()"
+   ```
+
+   Voit avata tietokannan interaktiiviseen SQLite-työkaluun komennolla:
+
+   ```bash
+   sqlite3 database.db
+   ```
+
+4. Käynnistä sovellus:
+
+   ```bash
+   python app.py
+   ```
+
+   Avaa selaimessa osoite <http://127.0.0.1:5000>.
+
+## Testitunnus
+
+`init.sql` luo valmiin testikäyttäjän:
+
+- **Käyttäjätunnus:** `testi`
+- **Salasana:** `salasana123`
+
+Testikäyttäjällä voi kirjautua sisään ja testata varausten sekä kommenttien käsittelyä.
+
+## Tietokannan uudelleenluonti
+
+Jos haluat nollata tietokannan, pysäytä sovellus, poista `database.db` ja aja
+tietokannan alustus uudelleen yllä olevilla komennoilla. `database.db` on lisätty
+`.gitignore`-tiedostoon, joten sitä ei tallenneta repositorioon.
+
+## Projektin rakenne
+
+- `app.py` – Flask-sovellus ja reitit.
+- `db.py` – tietokantayhteydet ja kyselyiden suorittaminen.
+- `reservations.py` – varauksiin ja kommentteihin liittyvät tietokantakyselyt.
+- `users.py` – käyttäjiin ja kirjautumiseen liittyvät tietokantakyselyt.
+- `schema.sql` – tietokannan rakenne.
+- `init.sql` – luokat ja testikäyttäjä.
+- `templates/` – Jinja2-sivupohjat.
+- `static/style.css` – sivuston tyylit.

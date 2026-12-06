@@ -1,24 +1,25 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Käyttäjä {{ user.username }}</title>
-</head>
+{% block title %}Käyttäjä {{ user.username }} – Kissakahvila{% endblock %}
 
-<body>
-    <h1>Käyttäjä {{ user.username }}</h1>
-    <p>
-        Käyttäjällä on yhteensä {{ reservations | count }} varausta.
-    </p>
-    <h2>Varaukset</h2>
-    <ul>
-        {% for reservation in reservations %}
-        <li><a href="/reservation/{{ reservation.id }}">{{ reservation.name }}</a></li>
-        {% endfor %}
-    </ul>
-    <p>
-      <a href="/">Takaisin</a>
-    </p>
-</body>
+{% block content %}
+<h1>Käyttäjä {{ user.username }}</h1>
 
-</html>
+<p>Käyttäjällä on yhteensä {{ reservations|length }} varausta.</p>
+
+{% if reservations %}
+<ul class="reservation-list">
+  {% for reservation in reservations %}
+  <li><a href="{{ url_for('show_reservation', reservation_id=reservation.id) }}">{{ reservation.name }}</a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Käyttäjällä ei ole varauksia.</p>
+{% endif %}
+
+{% if session.user_id == user.id %}
+<p><a class="button" href="{{ url_for('new_reservation') }}">Tee uusi varaus</a></p>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">Takaisin etusivulle</a></p>
+{% endblock %}

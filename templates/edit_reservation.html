@@ -1,47 +1,53 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Varauksen muokkaus</title>
-</head>
+{% block title %}Varauksen muokkaus – Kissakahvila{% endblock %}
 
-<body>
-  <h1>Varauksen muokkamus</h1>
-  <form action="/update_reservation" method="post">
-    <p>
-      Nimi: <br />
-      <input type="text" name="name" value="{{ reservation.name }}" maxlength="30" required/>
-    </p>
-    <p>
-      Henkilöiden määrä: <br />
-      <input type="text" name="amount" value="{{ reservation.amount }}" required pattern="[0-9][0-9]{0,3}"/>
-    </p>
-    <p>
-      Aika: <br />
-      <input type="text" name="time" value="{{ reservation.time }}"maxlength="20" required/>
-    </p>
-    <p>
-      Toivottu kissa: <br />
-      <input type="text" name="cat" value="{{ reservation.cat }}"maxlength="20"/>
-    </p>
-    <input type="hidden" name="reservation_id" value="{{ reservation.id }}" />
-    {% for class in all_classes %}
-    <p>
-      {{ class }}: <br />
-      <select name="classes">
-        <option value="">(valitse)</option>
-        {% for option in all_classes[class] %}
-          {% if classes[class] == option %}
-            <option value="{{ class }}:{{ option }}" selected>{{ option }}</option>
-          {% else %}
-            <option value="{{ class }}:{{ option }}">{{ option }}</option>
-          {% endif %}
-        {% endfor %}
-      </select>
-    </p>
+{% block content %}
+<h1>Varauksen muokkaus</h1>
+
+<form method="post" action="{{ url_for('update_reservation') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="reservation_id" value="{{ reservation.id }}">
+
+  <label for="name">Nimi</label>
+  <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="30" required autofocus>
+  <p class="hint">Anna varaukselle kuvaava nimi, esim. Syntymäpäivä.</p>
+
+  <label for="amount">Henkilöiden määrä</label>
+  <input type="number" id="amount" name="amount" value="{{ form.amount }}" min="1" max="9999" required>
+  <p class="hint">Anna kokonaisluku väliltä 1–9999.</p>
+
+  <label for="time">Aika</label>
+  <input type="time" id="time" name="time" value="{{ form.time }}" required>
+  <p class="hint">Anna aika 24 tunnin muodossa HH:MM, esim. 14:30.</p>
+
+  <label for="cat">Toivottu kissa</label>
+  <input type="text" id="cat" name="cat" value="{{ form.cat }}" maxlength="20" list="cat-names">
+  <datalist id="cat-names">
+    <option value="Misu"></option>
+    <option value="Nalle"></option>
+    <option value="Sulo"></option>
+    <option value="Tassu"></option>
+    <option value="Viiru"></option>
+    <option value="Pilvi"></option>
+  </datalist>
+  <p class="hint">Valitse listalta tai jätä tyhjäksi, jos kissatoivetta ei ole.</p>
+
+  {% for class_name in all_classes %}
+  <label for="class-{{ loop.index }}">{{ class_name }}</label>
+  <select id="class-{{ loop.index }}" name="classes">
+    <option value="">(valitse)</option>
+    {% for class_value in all_classes[class_name] %}
+    <option value="{{ class_name }}:{{ class_value }}"
+      {% if form.classes.get(class_name) == class_value %}selected{% endif %}>
+      {{ class_value }}
+    </option>
     {% endfor %}
-    <input type="submit" value="Päivitä varaus" />
-  </form>
-</body>
+  </select>
+  {% endfor %}
 
-</html>
+  <button type="submit">Päivitä varaus</button>
+</form>
+
+<p><a href="{{ url_for('show_reservation', reservation_id=reservation.id) }}">Takaisin varaukseen</a></p>
+{% endblock %}

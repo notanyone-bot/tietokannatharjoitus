@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+
+{% block title %}Kommentin muokkaus – Kissakahvila{% endblock %}
+
+{% block content %}
+<h1>Kommentin muokkaus</h1>
+
+<form method="post" action="{{ url_for('edit_comment', comment_id=comment.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <label for="comment">Kommentti</label>
+  <textarea id="comment" name="comment" rows="4" maxlength="100" required>{% if comment_text is defined %}{{ comment_text }}{% else %}{{ comment.comment }}{% endif %}</textarea>
+  <p class="hint">Enintään 100 merkkiä.</p>
+
+  <button type="submit">Tallenna muutos</button>
+  <a class="button" href="{{ url_for('show_reservation', reservation_id=comment.reservation_id) }}">Peruuta</a>
+</form>
+{% endblock %}
